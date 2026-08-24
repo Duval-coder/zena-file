@@ -1,0 +1,29 @@
+{% extends 'page_base.html' %}
+{% block title %}Mistral AI | GCE Revision Hub{% endblock %}
+{% block content %}
+<section class="page-hero mistral-hero">
+  <p class="eyebrow">MISTRAL AI WORKSPACE</p>
+  <h1>Your AI study<br><span>assistant for GCE.</span></h1>
+  <p>Generate original quizzes, online papers and explanations across Cameroon GCE O-Level and A-Level subjects.</p>
+</section>
+<section class="mistral-grid">
+  <div class="page-panel mistral-card">
+    <p class="eyebrow">QUIZ GENERATOR</p><h2>Generate 5–30 questions.</h2>
+    <div class="form-grid"><select id="mistralLevel"><option>O-Level</option><option>A-Level</option></select><input id="mistralSubject" class="subject-search" type="search" list="mistralSubjects" placeholder="Search or choose a subject..." aria-label="Search or choose a quiz subject"><datalist id="mistralSubjects"></datalist><select id="mistralCount"><option>5</option><option>10</option><option>20</option><option selected>30</option></select></div>
+    <button class="button button-primary" id="mistralQuizButton">Generate quiz →</button>
+    <div id="mistralQuizOutput" class="ai-quiz-questions"></div>
+  </div>
+  <div class="page-panel mistral-card">
+    <p class="eyebrow">ONLINE PAPER GENERATOR</p><h2>Clean exam papers.</h2>
+    <p class="source-note">Strictly no LaTeX. Mathematics uses readable Unicode/plain equations. Chemistry uses chemical formulas only.</p>
+    <div class="form-grid"><select id="mistralPaperLevel"><option>O-Level</option><option>A-Level</option></select><input id="mistralPaperSubject" class="subject-search" type="search" list="mistralPaperSubjects" placeholder="Search or choose a subject..." aria-label="Search or choose a paper subject"><datalist id="mistralPaperSubjects"></datalist><select id="mistralPaperYear"><option>2026</option><option>2025</option><option>2024</option></select></div>
+    <button class="button button-dark" id="mistralPaperButton">Generate paper →</button>
+    <pre id="mistralPaperOutput" class="generated-paper">Your clean paper will appear here.</pre>
+  </div>
+</section>
+<section class="page-panel mistral-chat-panel">
+  <p class="eyebrow">ASK MISTRAL</p><h2>Explain anything.</h2>
+  <form id="mistralChatForm" class="mistral-chat-form"><input id="mistralQuestion" placeholder="Ask a GCE question..." required><button class="button button-primary">Ask Mistral →</button></form>
+  <div id="mistralAnswer" class="mistral-answer">Mistral's response will appear here.</div>
+</section>
+{% endblock %}

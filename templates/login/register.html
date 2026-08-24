@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login / Register | GCE Revision Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body class="auth-page">
+  <div class="app-shell auth-shell">
+    <header class="topbar">
+      <a class="brand" href="/"><span class="brand-mark">G</span><span>GCE <em>Revision Hub</em></span></a>
+      <nav class="main-nav">
+        <a href="/library">Library</a>
+        <a href="/practice">Practice</a>
+        <a href="/mistral">Mistral AI</a>
+        <a href="/planner">Planner</a>
+        <a href="/groups">Groups</a>
+      </nav>
+      <div class="top-actions">
+        <button class="icon-button" id="themeToggle" type="button" aria-label="Toggle dark mode">☼</button>
+        <button class="language-button" id="languageToggle" type="button">FR</button>
+        <a class="avatar" href="/login/register.html" aria-label="Account">AM</a>
+      </div>
+    </header>
+
+    <main class="auth-main">
+      <section class="auth-intro">
+        <p class="eyebrow" id="authKicker">YOUR STUDY DESK • CAMEROON GCE</p>
+        <h1 id="authTitle">Log in and keep your progress moving.</h1>
+        <p id="authSubtitle">Access your quizzes, study plans, groups and Mistral AI workspace from one place.</p>
+        <div class="auth-highlights">
+          <span>30-question quizzes</span>
+          <span>Online papers</span>
+          <span>Mistral AI</span>
+        </div>
+      </section>
+
+      <section class="auth-card" aria-labelledby="authTitle">
+        <div class="auth-card-top">
+          <span class="ai-badge" id="authBadge">WELCOME BACK</span>
+          <span class="auth-step" id="authStep">01</span>
+        </div>
+        <h2 id="authFormTitle">Log in to your study desk.</h2>
+        <p class="auth-form-copy" id="authFormCopy">Continue your revision journey.</p>
+
+        <form id="authForm" novalidate>
+          <label id="nameRow" hidden>
+            Full name
+            <input id="name" autocomplete="name" placeholder="Your full name">
+          </label>
+          <label>
+            Email
+            <input id="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+          </label>
+          <label>
+            Password
+            <input id="password" type="password" autocomplete="current-password" placeholder="At least 6 characters" required minlength="6">
+          </label>
+          <label id="levelRow" hidden>
+            Level
+            <select id="level">
+              <option>A-Level</option>
+              <option>O-Level</option>
+            </select>
+          </label>
+          <button class="button button-primary auth-submit" id="submit" type="submit">Log in →</button>
+        </form>
+
+        <p id="error" class="auth-error" role="alert" aria-live="polite"></p>
+        <div class="auth-divider"><span>or</span></div>
+        <p class="auth-toggle"><span id="togglePrefix">New here?</span> <button id="toggle" type="button">Create an account</button></p>
+      </section>
+    </main>
+
+    <section class="global-ai">
+      <div class="global-ai-copy">
+        <span class="tutor-orb">✦</span>
+        <div><p class="eyebrow">AVAILABLE ON EVERY PAGE</p><h2>Ask the GCE AI tutor.</h2><p>Get a clear explanation or worked example.</p></div>
+      </div>
+      <form id="globalTutorForm" class="tutor-form">
+        <input id="globalTutorQuestion" placeholder="Ask about any subject..." required>
+        <button type="submit">↑</button>
+      </form>
+      <div id="globalTutorAnswer" class="global-ai-answer">Mistral-powered when configured. Starter tutor available offline.</div>
+    </section>
+
+    <footer><span>GCE REVISION HUB</span><span>Made for focused learners in Cameroon</span></footer>
+  </div>
+
+  <script src="{{ url_for('static', filename='page.js') }}"></script>
+  <script>
+    let registering = false;
+    const $auth = (selector) => document.querySelector(selector);
+
+    function updateAuthMode() {
+      const nameRow = $auth('#nameRow');
+      const levelRow = $auth('#levelRow');
+      nameRow.hidden = !registering;
+      levelRow.hidden = !registering;
+
+      $auth('#authKicker').textContent = registering ? 'JOIN THE HUB • CAMEROON GCE' : 'YOUR STUDY DESK • CAMEROON GCE';
+      $auth('#authTitle').textContent = registering ? 'Create your study desk.' : 'Log in and keep your progress moving.';
+      $auth('#authSubtitle').textContent = registering
+        ? 'Create one account for your quizzes, study plans, groups and Mistral AI workspace.'
+        : 'Access your quizzes, study plans, groups and Mistral AI workspace from one place.';
+      $auth('#authBadge').textContent = registering ? 'CREATE YOUR ACCOUNT' : 'WELCOME BACK';
+      $auth('#authStep').textContent = registering ? '02' : '01';
+      $auth('#authFormTitle').textContent = registering ? 'Create your study desk.' : 'Log in to your study desk.';
+      $auth('#authFormCopy').textContent = registering ? 'Set up your account and start revising.' : 'Continue your revision journey.';
+      $auth('#submit').textContent = registering ? 'Create account →' : 'Log in →';
+      $auth('#togglePrefix').textContent = registering ? 'Already registered?' : 'New here?';
+      $auth('#toggle').textContent = registering ? 'Log in' : 'Create an account';
+      $auth('#password').autocomplete = registering ? 'new-password' : 'current-password';
+      $auth('#error').textContent = '';
+    }
+
+    $auth('#toggle').addEventListener('click', () => {
+      registering = !registering;
+      updateAuthMode();
+      $auth('#email').focus();
+    });
+
+    $auth('#authForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const error = $auth('#error');
+      error.textContent = '';
+
+      const email = $auth('#email').value.trim();
+      const password = $auth('#password').value;
+      const name = $auth('#name').value.trim();
+
+      if (!email || !email.includes('@')) {
+        error.textContent = 'Please enter a valid email address.';
+        return;
+      }
+      if (password.length < 6) {
+        error.textContent = 'Password must contain at least 6 characters.';
+        return;
+      }
+      if (registering && !name) {
+        error.textContent = 'Please enter your full name.';
+        return;
+      }
+
+      const submit = $auth('#submit');
+      submit.disabled = true;
+      submit.textContent = registering ? 'Creating account...' : 'Signing in...';
+
+      try {
+        const payload = { name, email, password, level: $auth('#level').value };
+        const response = await fetch(registering ? '/api/auth/register' : '/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Authentication failed.');
+        window.location.href = '/';
+      } catch (err) {
+        error.textContent = err.message || 'Something went wrong. Please try again.';
+        submit.disabled = false;
+        submit.textContent = registering ? 'Create account →' : 'Log in →';
+      }
+    });
+
+    updateAuthMode();
+  </script>
+</body>
+</html>

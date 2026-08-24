@@ -1,0 +1,73 @@
+{% extends 'page_base.html' %}
+{% block title %}Practice | GCE Revision Hub{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <p class="eyebrow">PRACTICE DASHBOARD</p>
+  <h1>Turn practice<br><span>into progress.</span></h1>
+  <p>Choose a subject and work through 30 responsive GCE-style multiple-choice questions.</p>
+</section>
+
+<section class="practice-dashboard">
+  <div class="page-panel practice-start">
+    <p class="eyebrow">30-QUESTION QUIZ</p>
+    <h2>Test yourself.</h2>
+    <p>Select a subject. Your progress, answers and score stay visible on the page — no browser prompts.</p>
+
+    <div class="quiz-controls">
+      <label for="quizLevel">Level</label>
+      <select id="quizLevel" class="quiz-select"><option>O-Level</option><option>A-Level</option></select>
+      <label for="quizSubject">Subject</label>
+      <input id="quizSubject" class="quiz-select subject-search" type="search" list="quizSubjects" placeholder="Search or choose a subject..." aria-label="Search or choose a quiz subject">
+      <datalist id="quizSubjects"></datalist>
+      <button class="button button-dark" id="startQuiz">Start 30-question quiz →</button>
+      <button class="button button-outline-light" id="generateQuiz" type="button">Generate AI sample →</button>
+    </div>
+    <div id="quizResult" class="quiz-result" aria-live="polite"></div>
+  </div>
+
+  <div class="page-panel quiz-panel" id="quizPanel" hidden>
+    <div class="quiz-header">
+      <div>
+        <p class="eyebrow">CURRENT QUESTION</p>
+        <strong id="quizProgress">Question 1 of 30</strong>
+      </div>
+      <span id="quizScorePreview">0 correct</span>
+    </div>
+    <div class="quiz-progress-track"><span id="quizProgressBar"></span></div>
+    <article class="quiz-question-card">
+      <h2 id="quizQuestion"></h2>
+      <div id="quizOptions" class="quiz-options"></div>
+    </article>
+    <div class="quiz-navigation">
+      <button class="button button-secondary" id="quizPrev" type="button">← Previous</button>
+      <button class="button button-primary" id="quizNext" type="button">Next →</button>
+      <button class="button button-primary" id="quizFinish" type="button" hidden>Finish quiz ✓</button>
+    </div>
+  </div>
+
+  <div class="page-panel generator-panel">
+    <p class="eyebrow">ONLINE PAPER STUDIO</p>
+    <h2>Build a paper.</h2>
+    <p>Choose a subject, level, and year.</p>
+    <div class="form-grid">
+      <input id="generateSubject" class="subject-search" type="search" list="generateSubjects" placeholder="Search or choose a subject..." aria-label="Search or choose a paper subject">
+      <datalist id="generateSubjects"></datalist>
+      <select id="generateLevel"><option>A-Level</option><option>O-Level</option></select>
+      <select id="generateYear"><option>2026</option><option>2025</option><option>2024</option><option>2023</option><option>2022</option></select>
+    </div>
+    <button class="button button-primary" id="generatePaper">Generate online paper →</button>
+    <pre id="generatedPaper" class="generated-paper">Your paper appears here.</pre>
+  </div>
+</section>
+
+<section class="ai-quiz-output page-panel" id="aiQuizOutput" hidden>
+  <div class="panel-heading">
+    <div>
+      <p class="eyebrow">MISTRAL SAMPLE</p>
+      <h2>Generated quiz questions</h2>
+    </div>
+    <span id="aiQuizStatus"></span>
+  </div>
+  <div id="aiQuizQuestions" class="ai-quiz-questions"></div>
+</section>
+{% endblock %}
