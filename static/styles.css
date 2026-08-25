@@ -491,3 +491,55 @@ body.dark .auth-highlights span { background: var(--panel); }
   .auth-card { padding: 24px; }
   .auth-page .global-ai { margin-top: 0; }
 }
+
+/* Use a clear AI identity wherever the tutor is surfaced. */
+.tutor-orb,
+.ai-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
+  background: var(--mint);
+  border: 2px solid var(--ink);
+  color: var(--ink);
+  font-size: 0;
+}
+
+.tutor-orb::after,
+.ai-mark::after {
+  content: 'AI';
+  font: 700 17px/1 'Space Grotesk';
+  letter-spacing: 0;
+}
+
+.card-ai .ai-mark {
+  width: 40px;
+  height: 40px;
+  margin-bottom: 14px;
+  background: var(--coral);
+  border-color: var(--ink);
+}
+
+.card-ai .ai-mark::after {
+  font-size: 15px;
+}
+
+.mistral-answer,
+.global-ai-answer {
+  font-size: 18px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+.mistral-answer {
+  min-height: 140px;
+  padding: 24px;
+  background: var(--panel);
+  border-left: 5px solid var(--coral);
+}
+
+.global-ai-answer {
+  font-size: 16px;
+  color: var(--mint);
+}

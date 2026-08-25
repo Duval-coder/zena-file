@@ -345,13 +345,14 @@ def format_tutor_response(answer, language="en"):
     text = (answer or "").strip()
     if not text:
         return local_tutor_answer("", language)
-    compact = re.sub(r"\s+", " ", text).strip()
-    if len(compact) <= 220:
-        return compact
-    parts = re.split(r"(?<=\.)\s+(?=[A-Z0-9])", compact)
-    concise = " ".join(parts[:3]).strip()
-    if len(concise) > 220:
-        concise = concise[:220].rsplit(" ", 1)[0].strip() + "..."
+    readable = re.sub(r"[ \t]+", " ", text)
+    readable = re.sub(r"\n{3,}", "\n\n", readable).strip()
+    if len(readable) <= 900:
+        return readable
+    parts = re.split(r"(?<=[.!?])\s+(?=[A-Z0-9])", readable.replace("\n", " "))
+    concise = " ".join(parts[:6]).strip()
+    if len(concise) > 900:
+        concise = concise[:900].rsplit(" ", 1)[0].strip() + "..."
     return concise
 
 
