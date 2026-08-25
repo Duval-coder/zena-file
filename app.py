@@ -336,14 +336,32 @@ def require_user():
     return user, (jsonify({"error": "Please log in first."}), 401) if not user else None
 
 
+def normalize_language(language="en"):
+    language_name = str(language or "en").strip().lower()
+    return "fr" if language_name.startswith("fr") else "en"
+
+
+def format_tutor_response(answer, language="en"):
+    text = (answer or "").strip()
+    if not text:
+        return local_tutor_answer("", language)
+    compact = re.sub(r"\s+", " ", text).strip()
+    if len(compact) <= 220:
+        return compact
+    parts = re.split(r"(?<=\.)\s+(?=[A-Z0-9])", compact)
+    concise = " ".join(parts[:3]).strip()
+    if len(concise) > 220:
+        concise = concise[:220].rsplit(" ", 1)[0].strip() + "..."
+    return concise
+
+
 def local_tutor_answer(question, language="en"):
+    language = normalize_language(language)
     if language == "fr":
-        return ("Je peux t'aider a decomposer ce probleme. Commence par identifier ce que la question demande, "
-                "ecris les informations connues, puis avance etape par etape. Pour une explication Mistral complete, "
-                "ajoute MISTRAL_API_KEY dans ton fichier .env")
-    return ("Let’s work through it together. Start by identifying exactly what the question asks, write down the "
-            "known information, then solve one step at a time. For a full Mistral explanation, add MISTRAL_API_KEY "
-            "to your .env file.")
+        return ("1. Identifie la demande.\n2. Note les informations utiles.\n3. Résous étape par étape.\n"
+                "Pour une explication complète, ajoute MISTRAL_API_KEY dans ton fichier .env.")
+    return ("1. Identify the task.\n2. List the key facts.\n3. Solve step by step.\n"
+            "For a fuller explanation, add MISTRAL_API_KEY to your .env file.")
 
 
 @app.get("/")
@@ -780,7 +798,7 @@ def delete_message(group_id, message_id):
 def tutor():
     payload = request.get_json(silent=True) or {}
     question = payload.get("question", "").strip()
-    language = payload.get("language", "en")
+    language = normalize_language(payload.get("language", "en"))
     if not question:
         return jsonify({"error": "Please enter a question first."}), 400
 
@@ -790,11 +808,12 @@ def tutor():
     if api_key:
         try:
             import requests
+            language_label = "French" if language == "fr" else "English"
             response = requests.post(
                 "https://api.mistral.ai/v1/chat/completions",
                 headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
                 json={"model": os.getenv("MISTRAL_MODEL", "mistral-small-latest"), "messages": [
-                    {"role": "system", "content": "You are a patient GCE revision tutor. Explain clearly and show steps."},
+                    {"role": "system", "content": f"You are a patient GCE revision tutor. Answer in {language_label}. Use exactly 3 numbered points: '1. Key idea', '2. Steps', '3. Check'. Keep it brief, clear, and under 120 words. Use plain text equations and short explanations."},
                     {"role": "user", "content": question},
                 ]},
                 timeout=25,
@@ -812,7 +831,7 @@ def tutor():
             answer = body.get("choices", [{}])[0].get("message", {}).get("content")
             if not answer:
                 return jsonify({"error": "Mistral returned an empty answer."}), 502
-            return jsonify({"answer": answer, "source": "mistral"})
+            return jsonify({"answer": format_tutor_response(answer, language), "source": "mistral"})
         except ImportError:
             return jsonify({"error": "Mistral is configured, but the requests package is missing. Run setup.ps1 or install requests."}), 503
         except requests.RequestException as error:
